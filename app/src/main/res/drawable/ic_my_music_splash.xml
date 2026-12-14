@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact My Music mark for Android's circular splash mask. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <!-- Android's splash mask trims the outer edge; keep every stroke inside the safe circle. -->
+    <group
+        android:scaleX="0.68"
+        android:scaleY="0.68"
+        android:translateX="41"
+        android:translateY="41">
+    <path
+        android:pathData="M42,132 C42,67 80,30 128,30 C177,30 214,68 214,132"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="18"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M42,127 L42,178 C42,192 54,202 68,202 L79,202 L79,139 L68,139 C54,139 42,150 42,164"
+        android:fillColor="#E72893"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M214,127 L214,178 C214,192 202,202 188,202 L177,202 L177,139 L188,139 C202,139 214,150 214,164"
+        android:fillColor="#174ED0"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="7"
+        android:strokeLineJoin="round" />
+    <!-- Musical note kept inside the mask so it remains visible beside the right cup. -->
+    <path
+        android:pathData="M214,82 L246,74 L246,127 C246,136 239,142 231,142 C224,142 219,138 219,132 C219,125 225,120 233,120 C237,120 241,121 244,124 L244,96 L214,103 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    </group>
+</vector>

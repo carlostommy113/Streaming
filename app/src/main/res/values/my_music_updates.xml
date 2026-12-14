@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_music_updates_title">Actualizaciones de My Music</string>
+    <string name="my_music_installed_version">Versión instalada: %1$s</string>
+    <string name="my_music_repository_label">Tu repositorio de GitHub</string>
+    <string name="my_music_updates_hint">Pega la dirección de tu repositorio y comprueba si publicaste una versión nueva.</string>
+    <string name="my_music_checking">Buscando la última publicación…</string>
+    <string name="my_music_current">La app está actualizada (última versión: %1$s).</string>
+    <string name="my_music_update_available">Nueva versión disponible: %1$s</string>
+    <string name="my_music_download_apk">Descargar APK desde tu repositorio</string>
+    <string name="my_music_open_release">Abrir publicación</string>
+    <string name="my_music_repository_invalid">Escribe la URL de tu repositorio de GitHub, no la de Mochy.</string>
+    <string name="my_music_check_failed">No pude comprobar las versiones. Revisa la conexión y que el repositorio tenga una publicación.</string>
+    <string name="my_music_check_now">Comprobar</string>
+</resources>
