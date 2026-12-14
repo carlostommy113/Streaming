@@ -113,7 +113,7 @@ internal fun MyMusicUpdateDialog(onDismiss: () -> Unit) {
                         result = runCatching { fetchRelease(normalized) }
                             .fold(
                                 onSuccess = { release ->
-                                    if (parseFullVersion(release.version) > installedStreamingVersion()) {
+                                    if (streamingVersion(parseFullVersion(release.version)) > streamingVersion(parseFullVersion(BuildConfig.VERSION_NAME))) {
                                         CheckResult.Available(release)
                                     } else {
                                         CheckResult.Current(release.version)
@@ -131,13 +131,12 @@ internal fun MyMusicUpdateDialog(onDismiss: () -> Unit) {
     )
 }
 
-private fun installedStreamingVersion(): FullVersion {
-    val installed = parseFullVersion(BuildConfig.VERSION_NAME)
+private fun streamingVersion(version: FullVersion): FullVersion {
     // The first Streaming release reused Mochy's 10.1.0 package version; treat it as Streaming 1.0.
-    return if (installed.major == 10 && installed.minor == 1 && installed.patch == 0) {
+    return if (version.major == 10 && version.minor == 1 && version.patch == 0) {
         FullVersion(major = 1, minor = 0)
     } else {
-        installed
+        version
     }
 }
 
