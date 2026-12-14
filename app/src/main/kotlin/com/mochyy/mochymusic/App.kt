@@ -1,3 +1,4 @@
+// Streaming is based on Mochy Music by realidkroo: https://github.com/realidkroo/mochy-music.
 // App.kt
 
 package com.mochyy.mochymusic

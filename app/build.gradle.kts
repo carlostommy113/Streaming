@@ -1,3 +1,4 @@
+// Streaming grew from Mochy Music by realidkroo (https://github.com/realidkroo/mochy-music).
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
