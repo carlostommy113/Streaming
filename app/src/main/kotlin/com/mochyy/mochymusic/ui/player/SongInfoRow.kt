@@ -52,6 +52,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -84,6 +87,9 @@ fun SongInfoRow(
     likeBurst: LikeBurstState? = null,
     /** What the round button beside the chevron does (set in the editor's menu); a like out of the box. */
     sideAction: com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction = com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE,
+    /** Opens the current playback queue from the button beside the like. */
+    onQueueClick: (() -> Unit)? = null,
+    queueOpen: Boolean = false,
     /** [sideAction] is on (repeat on, shuffle on, a sleep timer running...), for its highlight. */
     sideActive: Boolean = false,
     onSideAction: (com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction) -> Unit = {},
@@ -217,6 +223,16 @@ fun SongInfoRow(
                 .onGloballyPositioned { onSidePositioned(it.boundsInRoot()) }
                 .then(sideModifier)
                 .then(if (sideLayer != null) Modifier.graphicsLayer(sideLayer) else Modifier)
+            if (onQueueClick != null) {
+                PressScaleActionButton(
+                    icon = R.drawable.queue_music,
+                    tint = Color.White.copy(alpha = 0.90f),
+                    containerColor = if (queueOpen) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.15f),
+                    onClick = onQueueClick,
+                    accessibilityLabel = stringResource(R.string.queue),
+                    hasShadow = false,
+                )
+            }
             if (sideAction == com.mochyy.mochymusic.ui.player.studio.PlayerMenuAction.LIKE) {
                 PressScaleActionButton(
                     icon = if (trackInfo.liked) R.drawable.ic_untitled_heart else R.drawable.ic_untitled_heart_unfill,
@@ -492,6 +508,7 @@ fun PressScaleActionButton(
     badgeText: String? = null,
     hasShadow: Boolean = false,
     size: androidx.compose.ui.unit.Dp = 34.dp,
+    accessibilityLabel: String? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -505,6 +522,10 @@ fun PressScaleActionButton(
     Box(
         modifier = modifier
             .size(size)
+            .then(
+                if (accessibilityLabel != null) Modifier.semantics { this.contentDescription = accessibilityLabel }
+                else Modifier
+            )
             .clickable(
                 indication = RemoteFocus,
                 interactionSource = interactionSource,

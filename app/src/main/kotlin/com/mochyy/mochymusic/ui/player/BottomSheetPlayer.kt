@@ -1474,6 +1474,8 @@ private fun PlayerSheet(
                             onToggleExpandMenu = { showExpandMenu = !showExpandMenu },
                             likeBurst = likeBurst,
                             sideAction = menuLayout.side,
+                            queueOpen = showQueue,
+                            onQueueClick = { if (showQueue) transition.close() else transition.open(PlayerPage.QUEUE) },
                             sideActive = menuActionActive(menuLayout.side),
                             onSideAction = onMenuAction,
                             // measured only on the plain player: in the editor they're moving with it
