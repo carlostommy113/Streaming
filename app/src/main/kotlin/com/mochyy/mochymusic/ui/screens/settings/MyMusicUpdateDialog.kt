@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.updater.FullVersion
 import com.mochyy.mochymusic.core.updater.parseFullVersion
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
@@ -112,7 +113,7 @@ internal fun MyMusicUpdateDialog(onDismiss: () -> Unit) {
                         result = runCatching { fetchRelease(normalized) }
                             .fold(
                                 onSuccess = { release ->
-                                    if (parseFullVersion(release.version) > parseFullVersion(BuildConfig.VERSION_NAME)) {
+                                    if (parseFullVersion(release.version) > installedStreamingVersion()) {
                                         CheckResult.Available(release)
                                     } else {
                                         CheckResult.Current(release.version)
@@ -128,6 +129,16 @@ internal fun MyMusicUpdateDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
         },
     )
+}
+
+private fun installedStreamingVersion(): FullVersion {
+    val installed = parseFullVersion(BuildConfig.VERSION_NAME)
+    // The first Streaming release reused Mochy's 10.1.0 package version; treat it as Streaming 1.0.
+    return if (installed.major == 10 && installed.minor == 1 && installed.patch == 0) {
+        FullVersion(major = 1, minor = 0)
+    } else {
+        installed
+    }
 }
 
 private suspend fun fetchRelease(repository: String): ReleaseInfo = withContext(Dispatchers.IO) {
