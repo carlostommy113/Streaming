@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.theme.AppBackground
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
@@ -64,15 +65,9 @@ fun LibraryScaffold(
 ) {
     Box(
         modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    0f to Color(0xFF050406),
-                    0.38f to SearchColors.page(pureBlack),
-                    1f to Color(0xFF100B14),
-                ),
-            ),
+            .fillMaxSize(),
     ) {
+        AppBackground()
         // only the list is recorded, the top bar draws this recording as its glass so recording the bar too made the node draw itself and crashed natively when a scroll settled with the title collapsed, and it's recorded while scrolling so the blur stays up
         Box(
             modifier = Modifier

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="streaming_background_title">Fondo de la aplicación</string>
+    <string name="streaming_background_photo">Elegir foto de fondo</string>
+    <string name="streaming_background_remove">Quitar foto</string>
+</resources>

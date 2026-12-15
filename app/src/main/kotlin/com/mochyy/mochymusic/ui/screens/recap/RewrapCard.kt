@@ -182,7 +182,7 @@ internal fun RewrapShareCard(bundle: RewarpBundle, modifier: Modifier = Modifier
         }
 
         Icon(
-            painter = painterResource(R.drawable.ic_mochy_mark),
+        painter = painterResource(R.drawable.my_music_logo),
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.85f),
             modifier = Modifier.offset(dp(40f), dp(732f)).size(dp(34f), dp(37f)),

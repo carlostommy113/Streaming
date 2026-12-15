@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,11 @@ import coil3.compose.AsyncImage
 // spacing and type straight from the Figma home frames (13:11 / 14:212)
 val HomeContentInset = 36.dp
 val HomeCardSpacing = 15.dp
+
+// Enabled only for the feed below Streaming's hero carousel.
+val LocalStreamingHomeFeed = compositionLocalOf { false }
+private val StreamingAccent = Color(0xFF79E3D0)
+private val StreamingSurface = Color(0xFF10191D)
 
 private val HomeTracking = (-0.06).em
 
@@ -143,6 +149,10 @@ fun HomeSectionTitle(
     thumbnail: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    if (LocalStreamingHomeFeed.current) {
+        StreamingHomeSectionTitle(title, modifier, label, thumbnail, onClick)
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -208,6 +218,51 @@ fun HomeSectionTitle(
 }
 
 @Composable
+private fun StreamingHomeSectionTitle(
+    title: String,
+    modifier: Modifier,
+    label: String?,
+    thumbnail: (@Composable () -> Unit)?,
+    onClick: (() -> Unit)?,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = HomeContentInset, end = HomeContentInset, top = 16.dp, bottom = 10.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).height(34.dp).background(StreamingAccent))
+        Spacer(Modifier.width(12.dp))
+        if (thumbnail != null) {
+            thumbnail()
+            Spacer(Modifier.width(10.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            if (label != null) {
+                Text(label, style = HomeCardSubtitleStyle, color = StreamingAccent, maxLines = 1)
+            }
+            Text(
+                title,
+                style = HomeTitleStyle.copy(fontSize = 21.sp, lineHeight = 25.sp),
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (onClick != null) {
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier.size(32.dp).border(1.dp, StreamingAccent.copy(alpha = 0.55f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = StreamingAccent, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
 private fun SectionChevron() {
     Icon(
         painter = painterResource(R.drawable.ic_chevron_right),
@@ -250,6 +305,10 @@ fun HomeCoverCard(
 ) {
     val size = homeCardSize()
     val shape = if (circular) CircleShape else RoundedCornerShape(HomeCardCornerRadius)
+    if (LocalStreamingHomeFeed.current) {
+        StreamingHomeCoverCard(title, subtitle, thumbnailUrl, modifier, size, shape, isActive, isPlaying, sharedElementKey, badges, cover)
+        return
+    }
 
     Column(modifier = modifier.width(size)) {
         Box(
@@ -308,6 +367,48 @@ fun HomeCoverCard(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreamingHomeCoverCard(
+    title: String,
+    subtitle: String?,
+    thumbnailUrl: String?,
+    modifier: Modifier,
+    size: Dp,
+    shape: Shape,
+    isActive: Boolean,
+    isPlaying: () -> Boolean,
+    sharedElementKey: String?,
+    badges: @Composable RowScope.() -> Unit,
+    cover: (@Composable (Dp) -> Unit)?,
+) {
+    Column(modifier = modifier.width(size)) {
+        Box(
+            modifier = Modifier.size(size)
+                .homeSharedElement(sharedElementKey, coverUrl = thumbnailUrl)
+                .clip(shape)
+                .background(StreamingSurface)
+                .border(1.dp, if (isActive) StreamingAccent else Color.White.copy(alpha = 0.14f), shape),
+        ) {
+            if (cover != null) cover(size) else ItemThumbnail(
+                thumbnailUrl = thumbnailUrl,
+                isActive = isActive,
+                isPlaying = isPlaying,
+                shape = shape,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Spacer(Modifier.height(9.dp))
+        Text(title, style = HomeCardTitleStyle.copy(fontSize = 15.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (!subtitle.isNullOrEmpty()) {
+            Spacer(Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                badges()
+                Text(subtitle, style = HomeCardSubtitleStyle, color = Color.White.copy(alpha = 0.58f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -457,13 +558,14 @@ fun HomeTrackRow(
     coverModifier: Modifier = Modifier,
     songId: String? = null,
 ) {
+    val streamingFeed = LocalStreamingHomeFeed.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .height(homeRowHeight())
-            .clip(HomeRowShape)
-            .background(HomeRowBrush)
-            .border(1.dp, if (isActive) HomeAccent.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.07f), HomeRowShape)
+            .clip(if (streamingFeed) RoundedCornerShape(8.dp) else HomeRowShape)
+            .background(if (streamingFeed) Brush.horizontalGradient(listOf(StreamingSurface, StreamingSurface)) else HomeRowBrush)
+            .border(1.dp, if (streamingFeed) (if (isActive) StreamingAccent else Color.White.copy(alpha = 0.10f)) else (if (isActive) HomeAccent.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.07f)), if (streamingFeed) RoundedCornerShape(8.dp) else HomeRowShape)
             .padding(horizontal = 8.dp)
             .combinedClickable(
                 interactionSource = null,
@@ -477,17 +579,13 @@ fun HomeTrackRow(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(34.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(HomeAccent.copy(alpha = 0.95f), HomeAccentPurple.copy(alpha = 0.72f)),
-                        ),
-                    ),
+                    .clip(if (streamingFeed) RoundedCornerShape(4.dp) else RoundedCornerShape(11.dp))
+                    .background(if (streamingFeed) Brush.verticalGradient(listOf(StreamingAccent.copy(alpha = 0.12f), StreamingAccent.copy(alpha = 0.12f))) else Brush.verticalGradient(listOf(HomeAccent.copy(alpha = 0.95f), HomeAccentPurple.copy(alpha = 0.72f)))),
             ) {
                 Text(
                     text = rank.toString(),
                     style = HomeRankStyle.copy(fontSize = 18.sp),
-                    color = Color.White,
+                    color = if (streamingFeed) StreamingAccent else Color.White,
                     maxLines = 1,
                 )
             }

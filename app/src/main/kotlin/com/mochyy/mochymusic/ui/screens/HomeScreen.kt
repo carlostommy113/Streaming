@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.ui.screens
 
 import com.mochyy.mochymusic.ui.component.lookCover
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.AppBackground
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
@@ -157,6 +158,7 @@ import com.mochyy.mochymusic.ui.launch.launchRise
 import com.mochyy.mochymusic.ui.launch.rememberLaunchHold
 import com.mochyy.mochymusic.ui.launch.ReportLaunchHomeComposed
 import com.mochyy.mochymusic.ui.component.HomeSectionTitle
+import com.mochyy.mochymusic.ui.component.LocalStreamingHomeFeed
 import com.mochyy.mochymusic.ui.component.HomeTrackRow
 import com.mochyy.mochymusic.ui.component.HomeVideoCard
 import com.mochyy.mochymusic.utils.FeedVideoKind
@@ -222,7 +224,9 @@ private fun LazyListScope.homeItem(
 ) {
     item(key = key, contentType = contentType) {
         Box(modifier = Modifier.revealOnAppear(key, revealSeen, cascade = true)) {
-            content()
+            CompositionLocalProvider(LocalStreamingHomeFeed provides true) {
+                content()
+            }
         }
     }
 }
@@ -511,6 +515,7 @@ private fun HomeShell() {
         ?.let { if (it.contains("://")) it else "file://$it" }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        AppBackground()
         Column(modifier = Modifier.fillMaxSize()) {
             if (homeStyle == HomeStyle.MOCHYY) {
                 HeroCarouselBones(modifier = Modifier.launchRise(order = 1))
@@ -1332,6 +1337,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
+                AppBackground()
                 val backgroundColor = Color.Black
                 CompositionLocalProvider(
                     com.mochyy.mochymusic.ui.component.LocalGridItemPadding provides 0.dp

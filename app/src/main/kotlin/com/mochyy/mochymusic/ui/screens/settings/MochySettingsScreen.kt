@@ -66,6 +66,7 @@ import com.mochyy.mochymusic.ui.screens.search.SearchGlassTopBar
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import com.mochyy.mochymusic.ui.screens.search.searchTopBarHeight
 import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.AppBackground
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -145,9 +146,9 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
 
     Box(
         modifier = Modifier
-            .fillMaxSize()
-            .background(if (customBg) Color.Transparent else Color.Black),
+            .fillMaxSize(),
     ) {
+        if (!customBg) AppBackground()
         Box(
             modifier = Modifier
                 .fillMaxSize()

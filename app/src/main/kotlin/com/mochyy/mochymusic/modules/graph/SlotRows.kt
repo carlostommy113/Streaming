@@ -158,7 +158,7 @@ object SlotRows {
         }
         val icon = when {
             id == SlotItems.Catalog -> StackIcon.Drawable(R.drawable.provider_youtube_music)
-            id == SlotItems.Local -> StackIcon.Drawable(R.drawable.ic_mochy_mark)
+            id == SlotItems.Local -> StackIcon.Drawable(R.drawable.my_music_logo)
             slot == Slot.Canvas -> canvasLogo(id)?.let(StackIcon::Drawable) ?: StackIcon.Letter
             slot == Slot.Lyrics -> StackIcon.Letter
             entry != null -> builtInLogo(id)?.let(StackIcon::Drawable) ?: StackIcon.Module(id, entry.icon)
