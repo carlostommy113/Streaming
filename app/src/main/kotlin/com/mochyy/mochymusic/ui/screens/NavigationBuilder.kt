@@ -248,6 +248,10 @@ fun NavGraphBuilder.navigationBuilder(
         HistoryScreen(navController = navController)
     }
 
+    composable("song_guess") {
+        SongGuessGameScreen(onBack = { navController.popBackStack() })
+    }
+
     composable(
         route = "coming_soon/{sectionTitle}",
         arguments = listOf(
@@ -580,6 +584,10 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable("audio_pass") {
         com.mochyy.mochymusic.ui.screens.audiolab.AudioPassScreen(navController = navController)
+    }
+
+    composable("my_audio") {
+        com.mochyy.mochymusic.ui.screens.audiolab.MyAudioScreen(navController = navController)
     }
 
     composable(com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute) {

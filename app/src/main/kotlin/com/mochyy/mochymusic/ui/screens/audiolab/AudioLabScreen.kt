@@ -163,6 +163,21 @@ fun AudioLabScreen(
                 modifier = modifier,
             ) { PassSketch(plugged = usbDac != null) }
         }
+        val myAudio: @Composable (Modifier) -> Unit = { modifier ->
+            val activeOutput = devices.firstOrNull { it.isActive }
+            SmallHubCard(
+                title = "Mi audio",
+                status = when (activeOutput?.kind) {
+                    AudioOutputs.Kind.BLUETOOTH -> activeOutput.name.ifBlank { "Bluetooth" }
+                    AudioOutputs.Kind.WIRED -> "Audífonos con cable"
+                    AudioOutputs.Kind.PHONE -> "Altavoz del teléfono"
+                    AudioOutputs.Kind.USB, AudioOutputs.Kind.HDMI -> "Otra salida"
+                    null -> "Sin audífonos conectados"
+                },
+                onClick = { navController.navigate("my_audio") },
+                modifier = modifier,
+            ) { HeadphoneSketch(active = activeOutput?.kind == AudioOutputs.Kind.BLUETOOTH || activeOutput?.kind == AudioOutputs.Kind.WIRED) }
+        }
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 560.dp) {
@@ -175,7 +190,10 @@ fun AudioLabScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
                         qualityCard(Modifier.weight(1f).fillMaxHeight())
                         transition(Modifier.weight(1f).fillMaxHeight())
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
                         pass(Modifier.weight(1f).fillMaxHeight())
+                        myAudio(Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             } else {
@@ -185,6 +203,7 @@ fun AudioLabScreen(
                     qualityCard(Modifier)
                     transition(Modifier)
                     pass(Modifier)
+                    myAudio(Modifier)
                 }
             }
         }
@@ -417,6 +436,30 @@ private fun BoxScope.PassSketch(plugged: Boolean) {
         val body = Size(size.width * 0.42f, size.height * 0.62f)
         drawRoundRect(color, Offset(head.width, mid - body.height / 2f), body, CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()))
         drawLine(color, Offset(head.width + body.width, mid), Offset(size.width, mid), 2.dp.toPx(), StrokeCap.Round)
+    }
+}
+
+/** headphones outline shown on the Mi audio shortcut */
+@Composable
+private fun BoxScope.HeadphoneSketch(active: Boolean) {
+    val alpha by animateFloatAsState(if (active) 0.9f else 0.45f, tween(350), label = "headphones")
+    Canvas(Modifier.fillMaxHeight().width(64.dp).align(Alignment.CenterEnd).padding(end = 14.dp, top = 16.dp, bottom = 16.dp)) {
+        val color = Sketch.copy(alpha = alpha)
+        val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
+        val arcSize = Size(size.width * 0.72f, size.height * 0.78f)
+        drawArc(
+            color = color,
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = false,
+            topLeft = Offset(size.width * 0.12f, size.height * 0.08f),
+            size = arcSize,
+            style = stroke,
+        )
+        val cupWidth = size.width * 0.18f
+        val cupHeight = size.height * 0.38f
+        drawRoundRect(color, Offset(size.width * 0.08f, size.height * 0.48f), Size(cupWidth, cupHeight), CornerRadius(3.dp.toPx()))
+        drawRoundRect(color, Offset(size.width * 0.74f, size.height * 0.48f), Size(cupWidth, cupHeight), CornerRadius(3.dp.toPx()))
     }
 }
 

@@ -42,8 +42,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.mochy.mochymusic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 81
-        versionName = "1.1.2"
+        versionCode = 82
+        versionName = "1.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -444,6 +444,7 @@ dependencies {
     implementation(libs.appcompat)
 
     implementation(libs.coil)
+    implementation("io.coil-kt.coil3:coil-gif:3.3.0")
     implementation(libs.coil.svg)
     implementation(libs.coil.network.okhttp)
 

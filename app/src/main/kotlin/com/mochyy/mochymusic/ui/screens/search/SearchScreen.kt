@@ -3,6 +3,8 @@
 package com.mochyy.mochymusic.ui.screens.search
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -32,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,6 +98,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.RemoteFocus
+import com.mochyy.mochymusic.recognition.MusicRecognitionService
+import com.music.shazamkit.models.RecognitionStatus
 
 /** set on the search page's entry to open its field with the keyboard up */
 internal const val SearchFocusKey = "focusSearch"
@@ -146,6 +151,10 @@ fun SearchScreen(
         offlineMode || com.mochyy.mochymusic.modules.graph.AppRoutes.searchSources().isEmpty()
     }
     val profilePicStr by rememberPreference(ProfilePicUriKey, defaultValue = "")
+    val context = LocalContext.current
+    val noMatchText = stringResource(R.string.no_match_found)
+    val recognitionErrorText = stringResource(R.string.recognition_error)
+    var recognitionBusy by remember { mutableStateOf(false) }
 
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
@@ -210,6 +219,39 @@ fun SearchScreen(
                 }
             }
         }
+    }
+
+    val recognizeMusic: () -> Unit = {
+        if (!recognitionBusy) {
+            recognitionBusy = true
+            coroutineScope.launch {
+                try {
+                    when (val result = MusicRecognitionService.recognize(context)) {
+                        is RecognitionStatus.Success -> {
+                            val track = result.result
+                            val recognizedQuery = listOf(track.title, track.artist)
+                                .filter(String::isNotBlank)
+                                .joinToString(" ")
+                            if (recognizedQuery.isNotBlank()) {
+                                query = TextFieldValue(recognizedQuery, TextRange(recognizedQuery.length))
+                                commit(recognizedQuery)
+                            } else {
+                                com.mochyy.mochymusic.ui.component.TopToaster.show(noMatchText)
+                            }
+                        }
+                        is RecognitionStatus.NoMatch -> com.mochyy.mochymusic.ui.component.TopToaster.show(result.message)
+                        is RecognitionStatus.Error -> com.mochyy.mochymusic.ui.component.TopToaster.error(result.message)
+                        else -> Unit
+                    }
+                } finally {
+                    recognitionBusy = false
+                }
+            }
+        }
+    }
+    val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) recognizeMusic()
+        else com.mochyy.mochymusic.ui.component.TopToaster.error(recognitionErrorText)
     }
 
     BackHandler(enabled = active) {
@@ -310,7 +352,26 @@ fun SearchScreen(
             pureBlack = pureBlack,
             title = stringResource(R.string.search),
             trailing = {
-                SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = {
+                            if (MusicRecognitionService.hasRecordPermission(context)) {
+                                recognizeMusic()
+                            } else {
+                                microphonePermission.launch(android.Manifest.permission.RECORD_AUDIO)
+                            }
+                        },
+                        enabled = !recognitionBusy,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.mic),
+                            contentDescription = stringResource(R.string.recognize_music),
+                            tint = if (recognitionBusy) SearchColors.Secondary else SearchColors.Primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    SearchAvatar(imageUrl = profilePicStr.ifBlank { null }, onClick = { navController.navigateToTab("settings") })
+                }
             },
         ) {
             SearchField(
@@ -400,6 +461,30 @@ private fun SearchBrowseContent(
         ),
     ) {
         val list = sections
+        item(key = "song_guess_game") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SearchHorizontalPadding, vertical = 8.dp)
+                    .clip(com.mochyy.mochymusic.ui.theme.RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { navController.navigate("song_guess") }
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.graphic_eq),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(30.dp),
+                )
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Adivina la canción", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Un juego con tu música", style = MaterialTheme.typography.bodySmall, color = SearchColors.Secondary)
+                }
+            }
+        }
         if (!catalogAvailable && activeServiceName == null) {
             item(key = "byos_search_notice") {
                 com.mochyy.mochymusic.ui.screens.ByosOfflineBanner(

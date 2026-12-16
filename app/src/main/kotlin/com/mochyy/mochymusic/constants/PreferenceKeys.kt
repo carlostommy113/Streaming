@@ -64,6 +64,8 @@ enum class HomeStyle(val displayName: String) {
 
 val HomeStyleKey = stringPreferencesKey("homeStyle")
 val AppBackgroundKey = stringPreferencesKey("appBackground")
+val AppBackgroundImagesKey = stringPreferencesKey("appBackgroundImages")
+val AppBackgroundIntervalKey = intPreferencesKey("appBackgroundIntervalMinutes")
 
 // how playlist and album headers are laid out at the top of the page
 enum class PlaylistStyle(val displayName: String) {
