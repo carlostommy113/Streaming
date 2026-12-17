@@ -253,12 +253,39 @@ class ModuleRegistry @Inject constructor(
         if (MochyPackManager.savedPacks(prefs).any { pack -> !pack.official && pack.providerIds.any(::isEnabled) }) {
             PackSandbox.warm(context)
         }
+        // SourceModules snapshots the built-in switch as soon as this registry is constructed.
+        val migrateYouTube = !prefs.getBoolean("youtube_sources_114_done", false)
+        if (migrateYouTube && !isEnabled(SourceModules.YouTubeId)) {
+            prefs.edit { putBoolean("enabled_${SourceModules.YouTubeId}", true) }
+        }
         // lyrics modules have to be in the lyrics sources before the first song asks for lyrics
         startup = scope.launch {
             refresh()
             // after the first load, so its tidy-up can't sweep away the folder the install is writing
             preinstall()
             firstGraph()
+            if (migrateYouTube && !graphStore.needsFirstGraph()) {
+                val ids = modules.mapNotNull { (module, origin) ->
+                    val trusted = origin == ModuleOrigin.BuiltIn ||
+                        (origin is ModuleOrigin.Pack && (origin.official || origin.preinstalled))
+                    module.info.id.takeIf { id ->
+                        trusted && (SlotCandidates.isCatalog(module) || ModuleFeature.AudioSource in module.adds) &&
+                            (module.info.name.contains("YouTube", ignoreCase = true) ||
+                                id.contains("youtube", ignoreCase = true) || id.contains("innertube", ignoreCase = true))
+                    }
+                }.toSet() + SourceModules.YouTubeId
+                graphStore.edit(keepTemplate = true) { graph ->
+                    listOf(Slot.Stream, Slot.Download).fold(graph) { current, slot ->
+                        val paused = current.paused(slot)
+                        if (paused.none { it in ids }) current else current.withPaused(slot, paused - ids)
+                    }
+                }
+                prefs.edit {
+                    ids.filterNot(::isEnabled).forEach { putBoolean("enabled_$it", true) }
+                    putBoolean("youtube_sources_114_done", true)
+                }
+                refresh()
+            }
         }
         // a graph edit hands every backend its new providers without loading anything again
         scope.launch { graphStore.graph.drop(1).collect { refresh() } }

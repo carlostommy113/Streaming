@@ -1,40 +1,3 @@
-# Gradle files
-.gradle/
-build/
-.kotlin/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
-*.jks
-*.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
-
-<<<<<<< HEAD
 # Built application & library files
 *.apk
 *.aar
@@ -46,7 +9,7 @@ google-services.json
 bin/
 gen/
 out/
-app/release
+app/release/
 app/universal*/
 app/arm64*/
 app/armeabi*/
@@ -57,6 +20,7 @@ app/x86*/
 .gradle-home/
 .gradle-codex/
 build/
+.kotlin/
 local.properties
 
 # IDE & Editor files
@@ -64,39 +28,45 @@ local.properties
 *.iml
 .navigation/
 captures/
+.externalNativeBuild/
+.cxx/
 .vscode/
 .DS_Store
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
 
-# Tool & AI Caches - yes im using ai please contribute so were not like alone at doing these things :3
-# got any problem with this? wel wel well sorry son i cant help you :3
+# Tool & AI caches
 .claude/
-CLAUDE.md
 .agents/
+CLAUDE.md
 AGENTS.md
-# the root rule files are public on purpose, so every fork's AI reads them
 !/CLAUDE.md
 !/AGENTS.md
-.kotlin/
 assetscon/
 apk-generated/
 .build_number
+.agent/
+.artifacts/
 
 # Notes & plans
 plan.md
 implementation_plan.md
 transcript_*.txt
-docs/*
-!docs/index.html
-!docs/download.html
-!docs/download-desktop.html
-!docs/changelog.html
-!docs/.nojekyll
-!docs/CNAME
-!docs/robots.txt
-!docs/sitemap.xml
-!docs/assets/
-!docs/wiki/
-!docs/modules/
+
+# Documentation output; keep published site files
+/docs/*
+!/docs/index.html
+!/docs/download.html
+!/docs/download-desktop.html
+!/docs/changelog.html
+!/docs/.nojekyll
+!/docs/CNAME
+!/docs/robots.txt
+!/docs/sitemap.xml
+!/docs/assets/
+!/docs/wiki/
+!/docs/modules/
 
 # Logs, crash dumps & API response dumps
 *.log
@@ -105,19 +75,22 @@ logcat*.txt
 *_logs.txt
 crash*.txt
 app/*.json
+output-metadata.json
 
-# Keystores
+# Keystores and local config
+*.jks
+*.keystore
+google-services.json
 app/persistent-debug.keystore
+.env
+.migration-backup/
 
-# Native & C++ build outputs
-.externalNativeBuild
-.cxx/
+# Native build outputs
 *.so
 *.bin
-# the ear measurements 3d sims places sounds with, built by tools/stage/make_hrtf.py
 !app/src/main/assets/stage_hrtf.bin
 
-# Scratch files in the repo root (not part of the build)
+# Scratch files
 /test_*
 /Test*.kt
 /fix_*
@@ -129,56 +102,10 @@ app/persistent-debug.keystore
 /jadx/
 /jadx.zip
 
-# Misc
+# Keep project helper scripts
 *.py
 !scripts/*.py
 !tools/stage/*.py
 !tools/fx/*.py
-.env
-output-metadata.json
 vcs.xml
 lint/
-
-# Local migration backups may contain machine-specific configuration and credentials
-.migration-backup/
-
-# Local AI session artifacts are not part of the app source
-.agent/
-.artifacts/
-=======
-# Gradle files
-.gradle/
-build/
-.kotlin/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
-*.jks
-*.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
->>>>>>> origin/main
